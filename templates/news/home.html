@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Halaba Zone Government Affairs{% endblock %}
+
+{% block header %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="display-5 fw-bold">Welcome to Halaba Zone Government Affairs</h1>
+        <p class="lead mb-0">Your trusted source for official news and updates</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-lg-3 mb-4">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary); color: white;">
+                <h5 class="mb-0"><i class="bi bi-tags me-2"></i>Categories</h5>
+            </div>
+            <div class="card-body">
+                {% for code, name in categories %}
+                    <a href="{% url 'zone_category' code %}" class="text-decoration-none">
+                        <span class="badge bg-warning text-dark me-1 mb-2">{{ name }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header" style="background-color: var(--primary); color: white;">
+                <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Woredas</h5>
+            </div>
+            <div class="card-body">
+                {% for code, name in woredas %}
+                    <div class="mb-2">
+                        <a href="{% url 'woreda' code %}" class="text-decoration-none">
+                            <i class="bi bi-arrow-right-circle" style="color: var(--primary);"></i> {{ name }}
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="col-lg-9">
+        <h2 class="mb-4"><i class="bi bi-newspaper me-2"></i>Zone‑wide News</h2>
+        
+        <div class="row">
+            {% for item in news %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white" style="height:180px;">
+                                <i class="bi bi-image" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="mb-2">
+                                <span class="badge badge-woreda me-1">{{ item.get_woreda_display }}</span>
+                                <span class="badge bg-warning text-dark">{{ item.get_category_display }}</span>
+                            </div>
+                            <h6 class="card-title fw-bold">{{ item.title|truncatechars:50 }}</h6>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-person"></i> {{ item.author.username }} |
+                                <i class="bi bi-calendar"></i> {{ item.created_at|date:"M d, Y" }}
+                            </p>
+                            <a href="{% url 'news_detail' item.pk %}" class="btn btn-primary btn-sm w-100">Read More</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">No zone news yet.</div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if news.has_other_pages %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if news.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ news.previous_page_number }}">«</a></li>
+                    {% endif %}
+                    
+                    {% for i in news.paginator.page_range %}
+                        <li class="page-item {% if news.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                        </li>
+                    {% endfor %}
+                    
+                    {% if news.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ news.next_page_number }}">»</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if news %}Edit News{% else %}Post News{% endif %}{% endblock %}
+
+{% block header %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="display-5 fw-bold">{% if news %}Edit News{% else %}Post New News{% endif %}</h1>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Title</label>
+                        <input type="text" name="title" class="form-control" value="{{ news.title|default:'' }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Content</label>
+                        <textarea name="content" class="form-control" rows="8" required>{{ news.content|default:'' }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Woreda</label>
+                            <select name="woreda" class="form-select" required>
+                                {% for code, name in woredas %}
+                                    <option value="{{ code }}" {% if news and news.woreda == code %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Category</label>
+                            <select name="category" class="form-select" required>
+                                {% for code, name in categories %}
+                                    <option value="{{ code }}" {% if news and news.category == code %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Image (optional)</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        {% if news and news.image %}
+                            <div class="mt-2">
+                                <img src="{{ news.image.url }}" height="50" alt="current">
+                                <small class="text-muted ms-2">Current image</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {% if news %}Update{% else %}Post{% endif %}
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

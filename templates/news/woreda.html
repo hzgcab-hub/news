@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ woreda_name }} News{% endblock %}
+
+{% block header %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="display-5 fw-bold">{{ woreda_name }}</h1>
+        <p class="lead mb-0">News from this woreda</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Debug info for staff (only visible when logged in) -->
+{% if user.is_staff %}
+<div class="alert alert-secondary mb-4">
+    <strong>🔍 Debug Info (staff only):</strong><br>
+    Current woreda code: <code>{{ woreda_code }}</code><br>
+    Total news items with this code: <code>{{ news.paginator.count }}</code><br>
+    {% if news %}
+        First item's woreda (from DB): <code>{{ news.0.woreda }}</code><br>
+    {% endif %}
+    <small>If the count is 0, no news is associated with this woreda. Check the admin panel to see the stored woreda values of your posts.</small>
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Category sidebar -->
+    <div class="col-lg-3 mb-4">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary); color: white;">
+                <h5 class="mb-0">Categories</h5>
+            </div>
+            <div class="card-body">
+                {% for code, name in categories %}
+                    <a href="{% url 'category' woreda_code code %}" class="text-decoration-none">
+                        <span class="badge bg-warning text-dark me-1 mb-2">{{ name }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- News list -->
+    <div class="col-lg-9">
+        <div class="row">
+            {% for item in news %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white" style="height:180px;">
+                                <i class="bi bi-image" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <span class="badge bg-warning text-dark mb-2">{{ item.get_category_display }}</span>
+                            <h6 class="card-title fw-bold">{{ item.title|truncatechars:50 }}</h6>
+                            <p class="text-muted small">
+                                <i class="bi bi-person"></i> {{ item.author.username }} |
+                                <i class="bi bi-calendar"></i> {{ item.created_at|date:"M d, Y" }}
+                            </p>
+                            <a href="{% url 'news_detail' item.pk %}" class="btn btn-primary btn-sm w-100">Read More</a>
+                            {% if user.is_staff %}
+                                <p class="text-muted small mt-1">(code: {{ item.woreda }})</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">No news in this woreda.</div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if news.has_other_pages %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if news.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ news.previous_page_number }}">«</a></li>
+                    {% endif %}
+                    
+                    {% for i in news.paginator.page_range %}
+                        <li class="page-item {% if news.number == i %}active{% endif %}">
+                            <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                        </li>
+                    {% endfor %}
+                    
+                    {% if news.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ news.next_page_number }}">»</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

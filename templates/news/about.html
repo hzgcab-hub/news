@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us - Halaba Zone Government Communication Affairs{% endblock %}
+
+{% block header %}
+<div class="page-header">
+    <div class="container">
+        <h1 class="display-5 fw-bold">About Us</h1>
+        <p class="lead mb-0">Halaba Zone Government Communication Affairs</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Our Mission</h5>
+                <p class="card-text">To provide accurate, timely, and transparent information about government activities and developments across all woredas of Halaba Zone.</p>
+                
+                <h5 class="card-title mt-4">Vision</h5>
+                <p class="card-text">To be the most trusted source of public information, fostering informed communities and good governance.</p>
+                
+                <h5 class="card-title mt-4">Contact Information</h5>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-geo-alt me-2"></i> Halaba Zone, Ethiopia</li>
+                    <li><i class="bi bi-telephone me-2"></i> <a href="tel:+251911234567">+251 911 532 798</a></li>
+                    <li><i class="bi bi-envelope me-2"></i> <a href="mailto:info@halabazone.gov.et">hzgcab@gmail.com</a></li>
+                </ul>
+                
+                <a href="{% url 'home' %}" class="btn btn-primary mt-3">Back to Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
